@@ -1,0 +1,23 @@
+{% extends "base.html.tera" %}
+{% block title %}c/{{ community.name }}{% endblock %}
+
+{% block content %}
+<div class="community-page">
+  <header class="community-header card">
+    <h1>c/{{ community.name }}</h1>
+    {% if community.description %}
+    <p>{{ community.description }}</p>
+    {% endif %}
+  </header>
+
+  <div class="card">
+    <h3>New post in c/{{ community.name }}</h3>
+    <form method="post" action="/posts">
+      <input type="hidden" name="community_id" value="{{ community.id }}">
+      <label>Title <input type="text" name="title" required></label>
+      <label>Body <textarea name="body" rows="4"></textarea></label>
+      <button type="submit" class="btn-primary">Post</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

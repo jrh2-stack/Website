@@ -1,0 +1,9 @@
+pub mod comments;
+pub mod communities;
+pub mod friendships;
+pub mod messages;
+pub mod posts;
+pub mod sessions;
+pub mod shop;
+pub mod users;
+pub mod votes;

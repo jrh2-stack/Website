@@ -1,0 +1,50 @@
+{% extends "base.html.tera" %}
+{% block title %}{{ post.title }}{% endblock %}
+
+{% block content %}
+<div class="post-detail">
+  <article class="post-card full">
+    <div class="vote-col">
+      <button class="vote-btn up {% if post.user_vote == 1 %}voted{% endif %}"
+              hx-post="/posts/{{ post.id }}/vote"
+              hx-vals='{"target_type":"post","value":"1"}'
+              hx-target="#score-{{ post.id }}"
+              hx-swap="innerHTML">▲</button>
+      <span class="score" id="score-{{ post.id }}">{{ post.score }}</span>
+      <button class="vote-btn down {% if post.user_vote == -1 %}voted{% endif %}"
+              hx-post="/posts/{{ post.id }}/vote"
+              hx-vals='{"target_type":"post","value":"-1"}'
+              hx-target="#score-{{ post.id }}"
+              hx-swap="innerHTML">▼</button>
+    </div>
+    <div class="post-body">
+      <div class="post-meta">
+        <a href="/c/{{ post.community_name }}">c/{{ post.community_name }}</a>
+        &nbsp;&bull;&nbsp;
+        <a href="/users/{{ post.author_id }}">{{ post.author_username }}</a>
+      </div>
+      <h1 class="post-title">{{ post.title }}</h1>
+      {% if post.body %}
+      <div class="post-content">{{ post.body }}</div>
+      {% endif %}
+    </div>
+  </article>
+
+  <section class="comments-section">
+    <h2>{{ post.comment_count }} comment{% if post.comment_count != 1 %}s{% endif %}</h2>
+
+    <form method="post" action="/posts/{{ post.id }}/comments" class="comment-form">
+      <textarea name="body" rows="3" placeholder="Add a comment…" required></textarea>
+      <button type="submit" class="btn-primary">Comment</button>
+    </form>
+
+    <div class="comment-tree">
+      {% for comment in comments %}
+        {% if not comment.parent_id %}
+          {% include "posts/partials/comment_tree.html.tera" %}
+        {% endif %}
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}
