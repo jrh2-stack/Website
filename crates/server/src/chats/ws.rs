@@ -13,13 +13,14 @@ use time::OffsetDateTime;
 use tokio::sync::broadcast;
 use uuid::Uuid;
 
+use crate::auth::middleware::UserId;
 use crate::privacy::crypto::encrypt_message;
 use crate::state::AppState;
 
 pub async fn ws_handler(
     ws: WebSocketUpgrade,
     State(state): State<AppState>,
-    Extension(user_id): Extension<Uuid>,
+    Extension(UserId(user_id)): Extension<UserId>,
     Extension(username): Extension<String>,
     Path(peer_id): Path<Uuid>,
 ) -> impl IntoResponse {

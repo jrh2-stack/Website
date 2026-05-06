@@ -4,8 +4,8 @@ use axum::{
     Extension, Form,
 };
 use serde::Deserialize;
-use uuid::Uuid;
 
+use crate::auth::middleware::UserId;
 use crate::error::AppError;
 use crate::state::AppState;
 use db::queries::communities as cq;
@@ -18,12 +18,34 @@ pub struct CreateCommunityForm {
 
 pub async fn create_community(
     State(state): State<AppState>,
-    Extension(user_id): Extension<Uuid>,
+    Extension(UserId(user_id)): Extension<UserId>,
     Form(form): Form<CreateCommunityForm>,
 ) -> Result<Response, AppError> {
+    let trimmed = form.name.trim();
+    if trimmed.is_empty() || trimmed.len() > 50 {
+        return Err(AppError::Validation(
+            "Community name must be 1\u{2013}50 characters.".into(),
+        ));
+    }
+    if !trimmed
+        .chars()
+        .all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-')
+    {
+        return Err(AppError::Validation(
+            "Community name can only contain letters, numbers, underscore, and hyphen.".into(),
+        ));
+    }
+
+    if cq::find_by_name(&state.pool, trimmed).await?.is_some() {
+        return Err(AppError::Validation(format!(
+            "Community '{}' already exists.",
+            trimmed
+        )));
+    }
+
     let community = cq::create_community(
         &state.pool,
-        &form.name,
+        trimmed,
         form.description.as_deref(),
         user_id,
     )

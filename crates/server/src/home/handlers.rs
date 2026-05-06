@@ -4,8 +4,8 @@ use axum::{
     Extension,
 };
 use serde::Deserialize;
-use uuid::Uuid;
 
+use crate::auth::middleware::UserId;
 use crate::error::AppError;
 use crate::state::AppState;
 use db::queries::posts as pq;
@@ -17,7 +17,7 @@ pub struct FeedQuery {
 
 pub async fn feed(
     State(state): State<AppState>,
-    Extension(user_id): Extension<Uuid>,
+    Extension(UserId(user_id)): Extension<UserId>,
     Extension(username): Extension<String>,
     Query(q): Query<FeedQuery>,
 ) -> Result<Html<String>, AppError> {
@@ -29,6 +29,7 @@ pub async fn feed(
 
     let mut ctx = tera::Context::new();
     ctx.insert("username", &username);
+    ctx.insert("active_page", "home");
     ctx.insert("posts", &posts);
     ctx.insert("page", &page);
     ctx.insert("next_page", &(page + 1));

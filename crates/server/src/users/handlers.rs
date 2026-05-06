@@ -6,6 +6,7 @@ use axum::{
 use serde::Deserialize;
 use uuid::Uuid;
 
+use crate::auth::middleware::UserId;
 use crate::error::AppError;
 use crate::state::AppState;
 use db::queries::{friendships as fq, users as uq};
@@ -32,17 +33,20 @@ pub struct FriendForm {}
 
 pub async fn send_friend_request(
     State(state): State<AppState>,
-    Extension(user_id): Extension<Uuid>,
+    Extension(UserId(user_id)): Extension<UserId>,
     Path(addressee_id): Path<Uuid>,
     Form(_): Form<FriendForm>,
 ) -> Result<Response, AppError> {
+    if user_id == addressee_id {
+        return Err(AppError::Validation("Cannot friend yourself.".into()));
+    }
     fq::send_request(&state.pool, user_id, addressee_id).await?;
     Ok(Redirect::to(&format!("/users/{}", addressee_id)).into_response())
 }
 
 pub async fn accept_friend_request(
     State(state): State<AppState>,
-    Extension(user_id): Extension<Uuid>,
+    Extension(UserId(user_id)): Extension<UserId>,
     Path(requester_id): Path<Uuid>,
     Form(_): Form<FriendForm>,
 ) -> Result<Response, AppError> {

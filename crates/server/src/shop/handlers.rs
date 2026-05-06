@@ -6,6 +6,7 @@ use axum::{
 use serde::Deserialize;
 use uuid::Uuid;
 
+use crate::auth::middleware::UserId;
 use crate::error::AppError;
 use crate::state::AppState;
 use db::queries::shop as sq;
@@ -30,6 +31,7 @@ pub async fn shop_page(
 
     let mut ctx = tera::Context::new();
     ctx.insert("username", &username);
+    ctx.insert("active_page", "shop");
     ctx.insert("items", &items);
     ctx.insert("active_tab", tab);
     let html = state.tera.render("shop/index.html.tera", &ctx)?;
@@ -48,7 +50,7 @@ pub struct OrderForm {
 
 pub async fn create_order(
     State(state): State<AppState>,
-    Extension(user_id): Extension<Uuid>,
+    Extension(UserId(user_id)): Extension<UserId>,
     Form(form): Form<OrderForm>,
 ) -> Result<Response, AppError> {
     let item = sq::get_item(&state.pool, form.item_id)

@@ -34,7 +34,13 @@ impl IntoResponse for AppError {
             AppError::Validation(msg) => (StatusCode::BAD_REQUEST, msg.clone()),
             AppError::NotFound => (StatusCode::NOT_FOUND, "Not found.".to_string()),
             AppError::Db(_) | AppError::Template(_) | AppError::Internal(_) => {
-                tracing::error!("{}", self);
+                tracing::error!(error = ?self, "request failed");
+                // Walk the error source chain so the root cause is logged
+                let mut src = std::error::Error::source(&self);
+                while let Some(e) = src {
+                    tracing::error!("  caused by: {}", e);
+                    src = e.source();
+                }
                 (
                     StatusCode::INTERNAL_SERVER_ERROR,
                     "An internal error occurred.".to_string(),

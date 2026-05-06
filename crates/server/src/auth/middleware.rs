@@ -6,10 +6,19 @@ use axum::{
     response::{IntoResponse, Redirect, Response},
 };
 use axum_extra::extract::CookieJar;
+use uuid::Uuid;
 
 use crate::auth::session::hash_token;
 use crate::state::AppState;
 use db::queries::{sessions as sq, users as uq};
+
+/// Newtype wrappers so `Extension<UserId>` and `Extension<SessionId>` can
+/// coexist in the same request — `Extension<Uuid>` would conflict.
+#[derive(Debug, Clone, Copy)]
+pub struct UserId(pub Uuid);
+
+#[derive(Debug, Clone, Copy)]
+pub struct SessionId(pub Uuid);
 
 pub async fn require_auth(
     State(state): State<AppState>,
@@ -46,8 +55,8 @@ pub async fn require_auth(
         return Redirect::to("/auth/change-password").into_response();
     }
 
-    req.extensions_mut().insert(user.id);
-    req.extensions_mut().insert(session.id);
+    req.extensions_mut().insert(UserId(user.id));
+    req.extensions_mut().insert(SessionId(session.id));
     req.extensions_mut().insert(user.username.clone());
     next.run(req).await
 }

@@ -35,6 +35,11 @@ pub fn build(state: AppState) -> Router {
         .route("/users/:id/friend", post(users::send_friend_request))
         .route("/users/:id/friend/accept", post(users::accept_friend_request))
         .route("/users/me", delete(auth::delete_account))
+        .route("/logout", post(auth::post_logout))
+        .route(
+            "/auth/change-password",
+            get(auth::get_change_password).post(auth::post_change_password),
+        )
         .route_layer(middleware::from_fn_with_state(
             state.clone(),
             require_auth,
@@ -42,12 +47,7 @@ pub fn build(state: AppState) -> Router {
 
     let public = Router::new()
         .route("/login", get(auth::get_login).post(auth::post_login))
-        .route("/register", get(auth::get_register).post(auth::post_register))
-        .route("/logout", post(auth::post_logout))
-        .route(
-            "/auth/change-password",
-            get(auth::get_change_password).post(auth::post_change_password),
-        );
+        .route("/register", get(auth::get_register).post(auth::post_register));
 
     Router::new()
         .merge(protected)

@@ -11,9 +11,9 @@
   <header class="site-header">
     <a class="site-logo" href="/">&#9670; Site</a>
     <nav class="site-nav">
-      <a href="/" class="nav-link {% if active_page == 'home' %}active{% endif %}">Home</a>
-      <a href="/chats" class="nav-link {% if active_page == 'chats' %}active{% endif %}">Chats</a>
-      <a href="/shop" class="nav-link {% if active_page == 'shop' %}active{% endif %}">Shop</a>
+      <a href="/" class="nav-link {% if active_page is defined and active_page == 'home' %}active{% endif %}">Home</a>
+      <a href="/chats" class="nav-link {% if active_page is defined and active_page == 'chats' %}active{% endif %}">Chats</a>
+      <a href="/shop" class="nav-link {% if active_page is defined and active_page == 'shop' %}active{% endif %}">Shop</a>
     </nav>
     <div class="site-user">
       <span>{{ username }}</span>

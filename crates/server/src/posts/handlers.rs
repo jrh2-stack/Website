@@ -6,6 +6,7 @@ use axum::{
 use serde::Deserialize;
 use uuid::Uuid;
 
+use crate::auth::middleware::UserId;
 use crate::error::AppError;
 use crate::state::AppState;
 use db::queries::{comments as cq, posts as pq};
@@ -19,7 +20,7 @@ pub struct CreatePostForm {
 
 pub async fn create_post(
     State(state): State<AppState>,
-    Extension(user_id): Extension<Uuid>,
+    Extension(UserId(user_id)): Extension<UserId>,
     Form(form): Form<CreatePostForm>,
 ) -> Result<Response, AppError> {
     let post = pq::create_post(
@@ -35,7 +36,7 @@ pub async fn create_post(
 
 pub async fn get_post(
     State(state): State<AppState>,
-    Extension(user_id): Extension<Uuid>,
+    Extension(UserId(user_id)): Extension<UserId>,
     Extension(username): Extension<String>,
     Path(post_id): Path<Uuid>,
 ) -> Result<Html<String>, AppError> {
@@ -55,7 +56,7 @@ pub async fn get_post(
 
 pub async fn delete_post(
     State(state): State<AppState>,
-    Extension(user_id): Extension<Uuid>,
+    Extension(UserId(user_id)): Extension<UserId>,
     Path(post_id): Path<Uuid>,
 ) -> Result<Response, AppError> {
     let deleted = pq::delete_post(&state.pool, post_id, user_id).await?;
@@ -73,7 +74,7 @@ pub struct CreateCommentForm {
 
 pub async fn create_comment(
     State(state): State<AppState>,
-    Extension(user_id): Extension<Uuid>,
+    Extension(UserId(user_id)): Extension<UserId>,
     Path(post_id): Path<Uuid>,
     Form(form): Form<CreateCommentForm>,
 ) -> Result<Response, AppError> {

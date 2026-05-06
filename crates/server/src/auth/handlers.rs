@@ -10,7 +10,7 @@ use serde::Deserialize;
 use time::{Duration, OffsetDateTime};
 
 use crate::state::AppState;
-use crate::auth::{password, session as sess};
+use crate::auth::{password, session as sess, middleware::{UserId, SessionId}};
 use crate::error::AppError;
 use db::queries::{sessions as sq, users as uq};
 use db::models::user::NewUser;
@@ -108,7 +108,7 @@ pub async fn post_register(
 pub async fn post_logout(
     State(state): State<AppState>,
     jar: CookieJar,
-    axum::Extension(session_id): axum::Extension<uuid::Uuid>,
+    axum::Extension(SessionId(session_id)): axum::Extension<SessionId>,
 ) -> impl IntoResponse {
     let _ = sq::delete_session(&state.pool, session_id).await;
     let removal = Cookie::build(("session", ""))
@@ -135,8 +135,8 @@ pub async fn get_change_password(
 
 pub async fn post_change_password(
     State(state): State<AppState>,
-    axum::Extension(user_id): axum::Extension<uuid::Uuid>,
-    axum::Extension(session_id): axum::Extension<uuid::Uuid>,
+    axum::Extension(UserId(user_id)): axum::Extension<UserId>,
+    axum::Extension(SessionId(session_id)): axum::Extension<SessionId>,
     Form(form): Form<ChangePasswordForm>,
 ) -> Result<Response, AppError> {
     if form.new_password != form.confirm_password {
@@ -156,7 +156,7 @@ pub async fn post_change_password(
 
 pub async fn delete_account(
     State(state): State<AppState>,
-    axum::Extension(user_id): axum::Extension<uuid::Uuid>,
+    axum::Extension(UserId(user_id)): axum::Extension<UserId>,
 ) -> Result<Response, AppError> {
     uq::delete_user(&state.pool, user_id).await?;
     Ok(Redirect::to("/login").into_response())

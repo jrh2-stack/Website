@@ -6,6 +6,7 @@ use axum::{
 use serde::Deserialize;
 use uuid::Uuid;
 
+use crate::auth::middleware::UserId;
 use crate::error::AppError;
 use crate::state::AppState;
 use db::queries::votes as vq;
@@ -18,7 +19,7 @@ pub struct VoteForm {
 
 pub async fn vote_handler(
     State(state): State<AppState>,
-    Extension(user_id): Extension<Uuid>,
+    Extension(UserId(user_id)): Extension<UserId>,
     Path(target_id): Path<Uuid>,
     Form(form): Form<VoteForm>,
 ) -> Result<impl IntoResponse, AppError> {

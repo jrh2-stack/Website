@@ -40,6 +40,9 @@ pub fn decrypt_message(
 ) -> Option<String> {
     let (nonce_hex, ct_hex) = stored.split_once(':')?;
     let nonce_bytes = hex::decode(nonce_hex).ok()?;
+    if nonce_bytes.len() != 12 {
+        return None;
+    }
     let ct = hex::decode(ct_hex).ok()?;
 
     let key_bytes = derive_key(master_key, sender, recipient);

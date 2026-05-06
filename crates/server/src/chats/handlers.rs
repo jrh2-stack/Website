@@ -5,6 +5,7 @@ use axum::{
 };
 use uuid::Uuid;
 
+use crate::auth::middleware::UserId;
 use crate::error::AppError;
 use crate::privacy::crypto::decrypt_message;
 use crate::state::AppState;
@@ -13,7 +14,7 @@ use db::queries::{messages as mq, users as uq};
 
 pub async fn list_conversations(
     State(state): State<AppState>,
-    Extension(user_id): Extension<Uuid>,
+    Extension(UserId(user_id)): Extension<UserId>,
     Extension(username): Extension<String>,
 ) -> Result<Html<String>, AppError> {
     let peer_ids = mq::list_conversations(&state.pool, user_id).await?;
@@ -27,6 +28,7 @@ pub async fn list_conversations(
 
     let mut ctx = tera::Context::new();
     ctx.insert("username", &username);
+    ctx.insert("active_page", "chats");
     ctx.insert("peers", &peers);
     let html = state.tera.render("chats/list.html.tera", &ctx)?;
     Ok(Html(html))
@@ -34,7 +36,7 @@ pub async fn list_conversations(
 
 pub async fn conversation_page(
     State(state): State<AppState>,
-    Extension(user_id): Extension<Uuid>,
+    Extension(UserId(user_id)): Extension<UserId>,
     Extension(username): Extension<String>,
     Path(peer_id): Path<Uuid>,
 ) -> Result<Html<String>, AppError> {
@@ -66,6 +68,7 @@ pub async fn conversation_page(
 
     let mut ctx = tera::Context::new();
     ctx.insert("username", &username);
+    ctx.insert("active_page", "chats");
     ctx.insert("peer_id", &peer_id);
     ctx.insert("peer_username", &peer.username);
     ctx.insert("messages", &messages);
