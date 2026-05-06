@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        UPDATE users\n        SET must_change_password = true\n        WHERE password_created_at < NOW() - ($1 || ' days')::INTERVAL\n          AND must_change_password = false\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "c102ed5e6a0a03be81da7615eb28efcf0bc167b23dac7bfe57fd6f3fdaf4cc45"
+}

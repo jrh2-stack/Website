@@ -17,7 +17,8 @@ pub struct AppState {
     pub config: Arc<Config>,
     /// Per-DM-pair broadcast channels for real-time chat
     pub dm_channels: BroadcastMap,
-    /// Outbound HTTP client (routes through Tor SOCKS5)
+    /// Outbound HTTP client (routes through Tor SOCKS5); used by handlers that make external requests
+    #[allow(dead_code)]
     pub http: reqwest::Client,
 }
 

@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        UPDATE friendships SET status = 'accepted'\n        WHERE requester_id = $1 AND addressee_id = $2 AND status = 'pending'\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "27b3015e8fcdcbdf411723387451e932cd75bceb9ceef831f0377f5da80f1c26"
+}
