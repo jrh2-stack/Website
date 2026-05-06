@@ -1,0 +1,23 @@
+<div class="comment" id="comment-{{ comment.id }}">
+  <div class="comment-meta">
+    <a href="/users/{{ comment.author_id }}">{{ comment.author_username }}</a>
+    <span class="score">{{ comment.score }}</span>
+  </div>
+  <div class="comment-body">{{ comment.body }}</div>
+  <div class="comment-actions">
+    <button class="btn-link reply-toggle" onclick="this.nextElementSibling.classList.toggle('hidden')">Reply</button>
+    <form method="post" action="/posts/{{ comment.post_id }}/comments" class="reply-form hidden">
+      <input type="hidden" name="parent_id" value="{{ comment.id }}">
+      <textarea name="body" rows="2" required></textarea>
+      <button type="submit" class="btn-primary">Reply</button>
+    </form>
+  </div>
+  <div class="comment-children">
+    {% for child in comments %}
+      {% if child.parent_id == comment.id %}
+        {% set comment = child %}
+        {% include "posts/partials/comment_tree.html.tera" %}
+      {% endif %}
+    {% endfor %}
+  </div>
+</div>

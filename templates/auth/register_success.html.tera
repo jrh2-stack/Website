@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="referrer" content="no-referrer">
+  <title>Account created</title>
+  <link rel="stylesheet" href="/static/css/main.css">
+</head>
+<body class="auth-page">
+  <div class="auth-card credentials-reveal">
+    <h1>Account created</h1>
+    <p class="warning">&#9888; Save these credentials now. They will <strong>not</strong> be shown again.</p>
+
+    <dl class="credentials">
+      <dt>Username</dt><dd><code>{{ username }}</code></dd>
+      <dt>Secret code</dt><dd><code>{{ secret_code }}</code></dd>
+      <dt>Password</dt><dd><code>{{ password }}</code></dd>
+    </dl>
+
+    <p class="note">Your secret code is <strong>{{ secret_code | length }}</strong> characters long. Your password expires every 14 days and must be exactly 16 characters when changed.</p>
+
+    <a href="/login" class="btn-primary">Go to login</a>
+  </div>
+</body>
+</html>

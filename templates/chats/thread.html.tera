@@ -1,0 +1,32 @@
+{% extends "base.html.tera" %}
+{% set active_page = "chats" %}
+{% block title %}Chat with {{ peer_username }}{% endblock %}
+
+{% block content %}
+<div class="chat-layout">
+  <div class="chat-header card">
+    <a href="/chats">&larr; Back</a>
+    <h2>{{ peer_username }}</h2>
+  </div>
+
+  <div class="chat-messages" id="chat-messages">
+    {% for msg in messages %}
+    <div class="message {% if msg.sender_username == username %}mine{% else %}theirs{% endif %}">
+      <span class="msg-author">{{ msg.sender_username }}</span>
+      <div class="msg-body">{{ msg.body }}</div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <form class="chat-input" id="chat-form">
+    <input type="text" id="chat-input" placeholder="Message…" autocomplete="off" required>
+    <button type="submit" class="btn-primary">Send</button>
+  </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/chat.js"
+        data-peer-id="{{ peer_id }}"
+        data-username="{{ username }}"></script>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html.tera" %}
+{% set active_page = "shop" %}
+{% block title %}Shop{% endblock %}
+
+{% block content %}
+<div class="shop-layout">
+  <div class="shop-tabs">
+    <a href="/shop?tab=digital"
+       class="tab-btn {% if active_tab == 'digital' %}active{% endif %}">Digital Goods</a>
+    <a href="/shop?tab=physical"
+       class="tab-btn {% if active_tab == 'physical' %}active{% endif %}">Physical Goods</a>
+  </div>
+
+  <div class="shop-grid">
+    {% for item in items %}
+    <div class="shop-card card">
+      {% if item.image_url %}
+      <img src="{{ item.image_url }}" alt="{{ item.name }}" class="shop-img">
+      {% endif %}
+      <h3>{{ item.name }}</h3>
+      {% if item.description %}
+      <p>{{ item.description }}</p>
+      {% endif %}
+      <p class="price">${{ item.price_cents | float / 100 | round(precision=2) }}</p>
+      {% if item.stock %}
+      <p class="stock">{{ item.stock }} in stock</p>
+      {% endif %}
+
+      <form method="post" action="/shop/order">
+        <input type="hidden" name="item_id" value="{{ item.id }}">
+        <label>Qty <input type="number" name="quantity" value="1" min="1" style="width:60px"></label>
+        {% if active_tab == 'physical' %}
+        <fieldset class="shipping-fields">
+          <legend>Shipping</legend>
+          <input type="text" name="shipping_name" placeholder="Full name" required>
+          <input type="text" name="shipping_address" placeholder="Street address" required>
+          <input type="text" name="shipping_city" placeholder="City">
+          <input type="text" name="shipping_country" placeholder="Country">
+        </fieldset>
+        {% endif %}
+        <button type="submit" class="btn-primary">Buy</button>
+      </form>
+    </div>
+    {% else %}
+    <p class="empty-state">No items available in this category.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

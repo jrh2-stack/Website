@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="referrer" content="no-referrer">
+  <title>Register</title>
+  <link rel="stylesheet" href="/static/css/main.css">
+</head>
+<body class="auth-page">
+  <div class="auth-card">
+    <h1>Create account</h1>
+    <form method="post" action="/register" autocomplete="off">
+      <label>Username
+        <input type="text" name="username" required autofocus autocomplete="off"
+               pattern="[A-Za-z0-9_]{3,30}" title="3–30 characters, letters/numbers/underscore">
+      </label>
+      <button type="submit" class="btn-primary">Register</button>
+    </form>
+    <p><a href="/login">Already have an account?</a></p>
+  </div>
+</body>
+</html>

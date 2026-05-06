@@ -1,0 +1,24 @@
+{% extends "base.html.tera" %}
+{% set active_page = "chats" %}
+{% block title %}Chats{% endblock %}
+
+{% block content %}
+<div class="chats-layout">
+  <h2>Messages</h2>
+
+  {% if peers %}
+  <ul class="conversation-list">
+    {% for peer in peers %}
+    <li>
+      <a href="/chats/{{ peer.0 }}" class="conversation-item">
+        <span class="avatar">{{ peer.1 | truncate(length=1, end="") | upper }}</span>
+        <span class="peer-name">{{ peer.1 }}</span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="empty-state">No conversations yet. Visit a user's profile to start chatting.</p>
+  {% endif %}
+</div>
+{% endblock %}

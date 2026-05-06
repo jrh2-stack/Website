@@ -1,0 +1,22 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT DISTINCT\n            CASE WHEN sender_id = $1 THEN recipient_id ELSE sender_id END AS \"other_id!\"\n        FROM direct_messages\n        WHERE sender_id = $1 OR recipient_id = $1\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "other_id!",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "c7c7be70404be623587e352e1e9592f24978669d735ff8fe35c24bcf1f780c52"
+}

@@ -1,0 +1,16 @@
+# Tor hidden service configuration
+# Copy relevant sections into /etc/tor/torrc (or your tor config path)
+# Then restart tor: systemctl restart tor
+# Your .onion address will be in /var/lib/tor/website/hostname
+
+# ── Hidden service ──
+HiddenServiceDir /var/lib/tor/website/
+# Map external port 80 to the local Axum server
+HiddenServicePort 80 127.0.0.1:3000
+
+# ── SOCKS5 port for outbound routing (usually enabled by default) ──
+# SOCKSPort 9050
+
+# ── Optional: restrict SOCKS to localhost only (default) ──
+# SOCKSPolicy accept 127.0.0.1
+# SOCKSPolicy reject *

@@ -1,0 +1,15 @@
+{% extends "base.html.tera" %}
+{% block title %}{{ profile_user }}{% endblock %}
+
+{% block content %}
+<div class="profile-page card">
+  <h1>{{ profile_user }}</h1>
+
+  <div class="profile-actions">
+    <form method="post" action="/users/{{ profile_id }}/friend">
+      <button type="submit" class="btn-secondary">Add friend</button>
+    </form>
+    <a href="/chats/{{ profile_id }}" class="btn-secondary">Send message</a>
+  </div>
+</div>
+{% endblock %}

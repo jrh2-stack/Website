@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        INSERT INTO votes (user_id, target_type, target_id, value)\n        VALUES ($1, $2, $3, $4)\n        ON CONFLICT (user_id, target_type, target_id)\n        DO UPDATE SET value = EXCLUDED.value\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Uuid",
+        "Int2"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "374db3c87f4f3e98f1d20ec4957e4786faf223ed8f2b5f655cc15c3850a6752d"
+}
